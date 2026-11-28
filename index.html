@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#d66f89">
+  <title>宝宝出生倒计时</title>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      --red: #d66f89;
+      --deep-red: #9c435c;
+      --gold: #e7a27e;
+      --ink: #654b59;
+      --bg-start: #ffe4ec;
+      --bg-mid: #fff1dc;
+      --bg-end: #f8dff0;
+      --card-bg: rgba(255, 251, 253, .94);
+      --card-border: rgba(214, 111, 137, .32);
+      --tile-top: #fffefe;
+      --tile-bottom: #fff0f3;
+      --tile-border: rgba(214, 111, 137, .25);
+      --pill-bg: #fce8ee;
+      --accent-soft: rgba(214, 111, 137, .1);
+      --shadow-color: rgba(124, 66, 94, .15);
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px 18px;
+      overflow-x: hidden;
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+      background:
+        radial-gradient(ellipse at 50% 0%, var(--accent-soft), transparent 44%),
+        linear-gradient(145deg, var(--bg-start), var(--bg-mid) 48%, var(--bg-end));
+      transition: background 500ms ease, color 500ms ease;
+    }
+
+    body[data-weekday="1"] {
+      --red: #d67d57; --deep-red: #985039; --gold: #e5ad6c;
+      --ink: #674d42; --bg-start: #ffeadb; --bg-mid: #fff5e6; --bg-end: #f9dfca;
+      --card-bg: rgba(255, 252, 247, .95); --card-border: rgba(214, 125, 87, .3);
+      --tile-top: #fffefa; --tile-bottom: #fff0e2; --tile-border: rgba(214, 125, 87, .25);
+      --pill-bg: #fbe8d9; --accent-soft: rgba(214, 125, 87, .12); --shadow-color: rgba(135, 80, 52, .15);
+    }
+    body[data-weekday="2"] {
+      --red: #9075c3; --deep-red: #614d91; --gold: #b7a0e3;
+      --ink: #534b69; --bg-start: #ede7ff; --bg-mid: #fbf3ff; --bg-end: #e4e9ff;
+      --card-bg: rgba(253, 251, 255, .95); --card-border: rgba(144, 117, 195, .3);
+      --tile-top: #fffefe; --tile-bottom: #f1edff; --tile-border: rgba(144, 117, 195, .25);
+      --pill-bg: #eee9ff; --accent-soft: rgba(144, 117, 195, .12); --shadow-color: rgba(82, 71, 126, .15);
+    }
+    body[data-weekday="3"] {
+      --red: #57977d; --deep-red: #376c5c; --gold: #94c9a8;
+      --ink: #405d52; --bg-start: #ddf5e9; --bg-mid: #f4f9df; --bg-end: #d9f0e9;
+      --card-bg: rgba(250, 255, 249, .95); --card-border: rgba(87, 151, 125, .3);
+      --tile-top: #fffefe; --tile-bottom: #e9f7eb; --tile-border: rgba(87, 151, 125, .25);
+      --pill-bg: #e5f4e8; --accent-soft: rgba(87, 151, 125, .12); --shadow-color: rgba(54, 105, 83, .15);
+    }
+    body[data-weekday="4"] {
+      --red: #5c91b4; --deep-red: #3b6785; --gold: #9cc9df;
+      --ink: #40596c; --bg-start: #dff3ff; --bg-mid: #f2faff; --bg-end: #e0e9ff;
+      --card-bg: rgba(250, 254, 255, .95); --card-border: rgba(92, 145, 180, .3);
+      --tile-top: #fffefe; --tile-bottom: #e9f6ff; --tile-border: rgba(92, 145, 180, .25);
+      --pill-bg: #e6f4fb; --accent-soft: rgba(92, 145, 180, .12); --shadow-color: rgba(55, 96, 129, .15);
+    }
+    body[data-weekday="5"] {
+      --red: #bd8c35; --deep-red: #826021; --gold: #e0bd67;
+      --ink: #615438; --bg-start: #fff3cc; --bg-mid: #fff9e8; --bg-end: #ffe7c6;
+      --card-bg: rgba(255, 254, 248, .95); --card-border: rgba(189, 140, 53, .32);
+      --tile-top: #fffefa; --tile-bottom: #fff4d8; --tile-border: rgba(189, 140, 53, .25);
+      --pill-bg: #f9efcf; --accent-soft: rgba(189, 140, 53, .12); --shadow-color: rgba(121, 93, 37, .15);
+    }
+    body[data-weekday="6"] {
+      --red: #bd72a0; --deep-red: #844d77; --gold: #dda6c5;
+      --ink: #62485d; --bg-start: #fbe2f1; --bg-mid: #fff1f6; --bg-end: #eee4ff;
+      --card-bg: rgba(255, 251, 255, .95); --card-border: rgba(189, 114, 160, .3);
+      --tile-top: #fffefe; --tile-bottom: #faebf7; --tile-border: rgba(189, 114, 160, .25);
+      --pill-bg: #f8e8f3; --accent-soft: rgba(189, 114, 160, .12); --shadow-color: rgba(117, 69, 111, .15);
+    }
+
+    .page {
+      position: relative;
+      width: min(100%, 700px);
+      padding: 38px 34px 30px;
+      overflow: hidden;
+      text-align: center;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 38px 38px 30px 30px;
+      box-shadow: 0 24px 70px var(--shadow-color), inset 0 0 0 7px rgba(255, 255, 255, .48);
+      transition: background 500ms ease, border-color 500ms ease, border-radius 500ms ease, box-shadow 500ms ease;
+    }
+
+    .page::before, .page::after {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      content: "";
+      border: 1px solid var(--accent-soft);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .page::before { top: -98px; left: -72px; box-shadow: 0 0 0 12px var(--accent-soft), 0 0 0 24px var(--accent-soft); }
+    .page::after { right: -80px; bottom: -106px; box-shadow: 0 0 0 12px var(--accent-soft), 0 0 0 24px var(--accent-soft); }
+
+    body[data-weekday="0"] .page { border-radius: 46px 46px 30px 30px; }
+    body[data-weekday="1"] .page { border-radius: 28px 48px 28px 48px; }
+    body[data-weekday="2"] .page { border-radius: 50px; }
+    body[data-weekday="3"] .page { border-radius: 24px 50px 24px 50px; }
+    body[data-weekday="4"] .page { border-radius: 50px 28px 50px 28px; }
+    body[data-weekday="5"] .page { border-radius: 30px 30px 50px 50px; }
+    body[data-weekday="6"] .page { border-radius: 50% 50% 34px 34px / 36px 36px 34px 34px; }
+
+    .baby-figure {
+      position: relative;
+      display: grid;
+      width: 146px;
+      height: 112px;
+      place-items: center;
+      margin: 0 auto 8px;
+    }
+    .baby-art {
+      width: 126px;
+      height: 112px;
+      overflow: visible;
+      filter: drop-shadow(0 8px 8px var(--shadow-color));
+      animation: baby-bob 3s ease-in-out infinite;
+    }
+    .baby-accent {
+      position: absolute;
+      z-index: 1;
+      color: var(--red);
+      font-size: 25px;
+      line-height: 1;
+      animation: twinkle 2.8s ease-in-out infinite;
+    }
+    .baby-accent.left { top: 40px; left: 0; }
+    .baby-accent.right { top: 18px; right: 0; animation-delay: .7s; }
+
+    @keyframes baby-bob {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-5px) rotate(1deg); }
+    }
+
+    .theme-label {
+      margin: -2px 0 8px;
+      color: var(--deep-red);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .18em;
+    }
+
+    .baby-blanket {
+      fill: var(--red);
+    }
+    .baby-bonnet {
+      fill: var(--deep-red);
+    }
+
+    .eyebrow {
+      margin: 0 0 5px;
+      color: var(--deep-red);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .28em;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--deep-red);
+      font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+      font-size: clamp(32px, 7vw, 48px);
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+
+    .subtitle {
+      margin: 9px 0 20px;
+      color: var(--ink);
+      font-size: 15px;
+      letter-spacing: .08em;
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0 auto 18px;
+    }
+
+    .unit {
+      padding: 14px 8px 11px;
+      background: linear-gradient(180deg, var(--tile-top), var(--tile-bottom));
+      border: 1px solid var(--tile-border);
+      border-radius: 17px;
+      box-shadow: 0 5px 15px var(--accent-soft);
+    }
+
+    .number {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 1.1em;
+      color: var(--red);
+      font-family: Arial, "Microsoft YaHei", sans-serif;
+      font-size: clamp(34px, 8vw, 52px);
+      font-variant-numeric: lining-nums tabular-nums;
+      font-feature-settings: "lnum" 1, "tnum" 1;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .label {
+      display: block;
+      margin-top: 9px;
+      color: var(--ink);
+      font-size: 13px;
+      letter-spacing: .12em;
+    }
+
+    .due-date {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      padding: 10px 19px;
+      color: var(--deep-red);
+      font-size: 15px;
+      font-weight: 700;
+      background: var(--pill-bg);
+      border-radius: 999px;
+    }
+
+    .music-toggle {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      z-index: 3;
+      display: grid;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      place-items: center;
+      color: var(--deep-red);
+      background: var(--pill-bg);
+      border: 1px solid var(--tile-border);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 180ms ease, box-shadow 180ms ease, background 500ms ease;
+    }
+
+    .music-toggle:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 14px var(--accent-soft);
+    }
+
+    .music-toggle:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    .music-toggle:disabled {
+      cursor: not-allowed;
+      opacity: .7;
+    }
+
+    .music-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .music-toggle[aria-pressed="true"] .music-icon {
+      animation: music-sway 1.2s ease-in-out infinite;
+    }
+
+    @keyframes music-sway {
+      0%, 100% { transform: rotate(-12deg) scale(1); }
+      50% { transform: rotate(12deg) scale(1.12); }
+    }
+
+    .wish {
+      margin: 8px 0 0;
+      color: var(--ink);
+      font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+      font-size: 16px;
+      letter-spacing: .08em;
+      line-height: 1.8;
+      white-space: pre-line;
+    }
+
+    .daily-label {
+      margin: 18px 0 0;
+      color: var(--deep-red);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .16em;
+    }
+
+    .sparkle {
+      position: absolute;
+      color: var(--gold);
+      opacity: .8;
+      animation: twinkle 2.8s ease-in-out infinite;
+    }
+    .sparkle.one { top: 16%; left: 11%; font-size: 18px; }
+    .sparkle.two { top: 23%; right: 10%; font-size: 14px; animation-delay: .8s; }
+    .sparkle.three { right: 17%; bottom: 17%; font-size: 19px; animation-delay: 1.4s; }
+    .sparkle.four { bottom: 20%; left: 13%; font-size: 13px; animation-delay: .4s; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: .35; transform: scale(.85) rotate(0deg); }
+      50% { opacity: .95; transform: scale(1.15) rotate(18deg); }
+    }
+
+    @media (max-width: 520px) {
+      .page { padding: 32px 19px 27px; }
+      .countdown { gap: 7px; }
+      .unit { padding: 15px 4px 12px; border-radius: 13px; }
+      .label { font-size: 12px; letter-spacing: .04em; }
+      .subtitle { font-size: 14px; }
+      .music-toggle { top: 12px; right: 12px; width: 38px; height: 38px; }
+      .sparkle.one { left: 6%; }
+      .sparkle.two { right: 6%; }
+    }
+
+    @media (max-width: 360px) {
+      .due-date {
+        gap: 7px;
+        padding: 8px 12px;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <span class="sparkle one" aria-hidden="true">✦</span>
+    <span class="sparkle two" aria-hidden="true">✧</span>
+    <span class="sparkle three" aria-hidden="true">✦</span>
+    <span class="sparkle four" aria-hidden="true">✧</span>
+    <button class="music-toggle" id="music-toggle" type="button" aria-label="播放背景音乐" aria-pressed="false">
+      <span class="music-icon" aria-hidden="true">♫</span>
+    </button>
+
+    <figure class="baby-figure" aria-label="襁褓中的可爱宝宝插画">
+      <span class="baby-accent left" id="baby-accent-left" aria-hidden="true">♡</span>
+      <span class="baby-accent right" id="baby-accent-right" aria-hidden="true">✦</span>
+      <svg class="baby-art" viewBox="0 0 180 160" role="img" aria-label="襁褓中的可爱宝宝">
+        <ellipse cx="90" cy="145" rx="49" ry="7" fill="var(--accent-soft)"></ellipse>
+        <path class="baby-blanket" d="M37 129c2-29 17-47 42-51h22c25 4 40 22 42 51-15 13-34 19-53 19s-38-6-53-19Z"></path>
+        <path d="M56 113c12-12 23-18 34-18s22 6 34 18c-9 13-21 23-34 29-13-6-25-16-34-29Z" fill="rgba(255,255,255,.55)"></path>
+        <circle cx="59" cy="66" r="10" fill="#f7c9ae"></circle>
+        <circle cx="121" cy="66" r="10" fill="#f7c9ae"></circle>
+        <ellipse cx="90" cy="65" rx="33" ry="30" fill="#ffdec5"></ellipse>
+        <path class="baby-bonnet" d="M58 64c-2-26 13-43 32-43s34 17 32 43c-9-9-20-14-32-14S67 55 58 64Z"></path>
+        <path d="M62 59c8-7 18-11 28-11s20 4 28 11" fill="none" stroke="rgba(255,255,255,.68)" stroke-width="3" stroke-linecap="round"></path>
+        <ellipse cx="78" cy="68" rx="2.4" ry="3.3" fill="#674b4b"></ellipse>
+        <ellipse cx="102" cy="68" rx="2.4" ry="3.3" fill="#674b4b"></ellipse>
+        <ellipse cx="70" cy="78" rx="5" ry="3" fill="#f3a5a0" opacity=".7"></ellipse>
+        <ellipse cx="110" cy="78" rx="5" ry="3" fill="#f3a5a0" opacity=".7"></ellipse>
+        <path d="M86 78q4 5 8 0" fill="none" stroke="#b66c69" stroke-width="2" stroke-linecap="round"></path>
+        <path d="M81 107q9 8 18 0" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2.5" stroke-linecap="round"></path>
+        <circle cx="90" cy="118" r="3" fill="var(--gold)"></circle>
+      </svg>
+    </figure>
+    <p class="theme-label" id="theme-label"></p>
+    <p class="eyebrow">小小的幸福 · 正在路上</p>
+    <h1>迎接宝宝到来</h1>
+    <p class="subtitle">每一天，都离和你见面更近一点</p>
+
+    <section class="countdown" aria-label="距离预产期还有">
+      <div class="unit"><span class="number" id="days">--</span><span class="label">天</span></div>
+      <div class="unit"><span class="number" id="hours">--</span><span class="label">小时</span></div>
+      <div class="unit"><span class="number" id="minutes">--</span><span class="label">分钟</span></div>
+      <div class="unit"><span class="number" id="seconds">--</span><span class="label">秒</span></div>
+    </section>
+
+    <p class="due-date"><span aria-hidden="true">❀</span> 预产期：2027年3月27日</p>
+    <p class="daily-label" id="daily-label"></p>
+    <p class="wish" id="wish"></p>
+  </main>
+
+  <script>
+    const dueDate = new Date("2027-03-27T00:00:00+08:00");
+    const beijingDateFormatter = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Shanghai",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    });
+    const fields = {
+      days: document.getElementById("days"),
+      hours: document.getElementById("hours"),
+      minutes: document.getElementById("minutes"),
+      seconds: document.getElementById("seconds")
+    };
+    const dailyLabel = document.getElementById("daily-label");
+    const themeLabel = document.getElementById("theme-label");
+    const babyAccents = [
+      ["♡", "✦"], ["☀", "♡"], ["☾", "✧"], ["❀", "✿"], ["☁", "✦"], ["★", "☼"], ["♡", "❀"]
+    ];
+    const weekdayNames = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+    const themeNames = ["奶油莓莓", "蜜桃奶油", "梦幻紫", "薄荷森林", "晴空蓝", "香草阳光", "樱花泡泡"];
+    const themeColors = ["#d66f89", "#d67d57", "#9075c3", "#57977d", "#5c91b4", "#bd8c35", "#bd72a0"];
+    const babyAccentLeft = document.getElementById("baby-accent-left");
+    const babyAccentRight = document.getElementById("baby-accent-right");
+    const musicToggle = document.getElementById("music-toggle");
+    const wish = document.getElementById("wish");
+    const melody = [523.25, 392, 440, 523.25, 493.88, 440, 392, 349.23, 392, 440, 523.25, 587.33, 523.25, 440, 392, 349.23];
+    let audioContext;
+    let masterGain;
+    let musicPlaying = false;
+    let melodyIndex = 0;
+    let noteTimer;
+    const dailyMessages = {
+      "2026-12-07": ["大雪", "大雪至，愿你被冬日的温暖和家人的爱意轻轻包围。"],
+      "2026-12-22": ["冬至", "冬至团圆，愿家的温暖伴你安心长大。"],
+      "2026-12-24": ["平安夜", "平安夜的祝福送给你，愿平安与欢喜常伴左右。"],
+      "2026-12-25": ["圣诞节", "圣诞的铃声为你响起，愿你的到来成为最甜蜜的礼物。"],
+      "2027-01-01": ["元旦", "新年的第一份期待，是盼你平安健康地来到我们身边。"],
+      "2027-01-05": ["小寒", "小寒虽冷，爱意正暖；愿你在满满的呵护中长大。"],
+      "2027-01-20": ["大寒", "大寒过后春将近，我们也越来越期待与你相见。"],
+      "2027-02-04": ["立春", "立春到，万物新；愿你带着春天的生机快乐长大。"],
+      "2027-02-05": ["除夕", "除夕夜的团圆里，多了一份对你到来的温柔期盼。"],
+      "2027-02-06": ["春节", "新春快乐！愿新的一年把平安、健康和满满的爱都送给你。"],
+      "2027-02-14": ["情人节", "今天的爱意加倍，因为我们正在期待最珍贵的你。"],
+      "2027-02-19": ["雨水", "雨水润万物，爱意伴你长；愿你每天都有新的小成长。"],
+      "2027-02-20": ["元宵节", "元宵灯火明亮，愿你未来的每一天都温暖又明朗。"],
+      "2027-03-06": ["惊蛰", "惊蛰春雷唤醒新生，我们也在静静等待与你相逢。"],
+      "2027-03-08": ["妇女节", "把温柔的祝福送给妈妈，也送给正在成长的你。"],
+      "2027-03-21": ["春分", "春分昼夜平分，愿你的世界永远被爱与温柔照亮。"]
+    };
+    const openers = [
+      "今天也悄悄多想了你一次。",
+      "日历翻过一页，想你的心意又添一分。",
+      "你还没到来，家里已经有了好多关于你的笑容。",
+      "今天的阳光里，藏着我们给你的小小祝福。",
+      "每个平常的日子，因为期待你而闪闪发亮。",
+      "我们把今天的温柔，也留一份给你。",
+      "又收集了一天关于你的期待和想象。",
+      "生活慢慢向前，和你见面的日子也近了一点。",
+      "今天想象了一下，第一次抱到你会有多幸福。",
+      "家里多了一份甜甜的盼望，那就是你。",
+      "每一天的等待，都在为相遇积攒欢喜。",
+      "愿今天这份轻轻的想念，化作拥抱你的力量。",
+      "你的小小脚步，还没到，我们的爱已经先出发。",
+      "今天也有一颗星星，替我们守护着你。",
+      "想把世界上柔软的光，都留给未来的你。",
+      "和你相见的故事，正在一天天靠近开篇。",
+      "今天的心愿很简单：盼你在爱里安心长大。",
+      "我们正在认真准备，迎接家里最可爱的你。",
+      "每一次倒数，都是离幸福更近的一小步。"
+    ];
+    const closers = [
+      "愿你在温柔与爱里，平安长大。",
+      "愿你带着笑意，健康快乐地来到我们身边。",
+      "愿每一份期待，都化作拥抱你的暖意。",
+      "愿你的小世界明亮、安稳，满是欢喜。",
+      "愿你被爱环绕，也把快乐带给全家。",
+      "愿我们相见的那天，阳光正好，笑声正好。",
+      "愿你慢慢长大，我们慢慢期待，幸福刚刚好。",
+      "愿所有美好的祝愿，都陪你一路向前。",
+      "愿你健康有力量，心中永远有温暖。",
+      "愿未来的每一天，都有爱为你轻轻守候。",
+      "愿你平安喜乐，带着春天般的生机到来。",
+      "愿小小的你，拥有大大的幸福与勇气。",
+      "愿我们的爱，成为你成长路上温柔的底色。",
+      "愿你每一次成长，都被欣喜地看见。",
+      "愿相遇的钟声响起时，你我都满心欢喜。",
+      "愿你在家人的守护下，舒舒服服地长大。",
+      "愿你的到来，为每个普通日子添上甜甜的光。",
+      "愿这份跨越日子的爱，稳稳地陪伴着你。",
+      "愿你的未来有花、有光，也有无尽的拥抱。",
+      "愿你带着健康与好运，来到爱你的我们身旁。",
+      "愿全家的温暖，都成为你最安心的小窝。",
+      "愿你的每一天，都从被爱与祝福中开始。",
+      "愿这场期待，最终成为我们最幸福的相逢。"
+    ];
+
+    function updateDailyMessage() {
+      const parts = Object.fromEntries(
+        beijingDateFormatter.formatToParts(new Date()).map(({ type, value }) => [type, value])
+      );
+      const dateKey = `${parts.year}-${parts.month}-${parts.day}`;
+      if (dailyLabel.dataset.date === dateKey) return;
+
+      const weekday = new Date(Date.UTC(
+        Number(parts.year),
+        Number(parts.month) - 1,
+        Number(parts.day)
+      )).getUTCDay();
+      document.body.dataset.weekday = String(weekday);
+      themeLabel.textContent = `${weekdayNames[weekday]} · ${themeNames[weekday]}主题`;
+      babyAccentLeft.textContent = babyAccents[weekday][0];
+      babyAccentRight.textContent = babyAccents[weekday][1];
+      document.querySelector('meta[name="theme-color"]').setAttribute("content", themeColors[weekday]);
+      dailyLabel.dataset.date = dateKey;
+      dailyLabel.textContent = `${Number(parts.month)}月${Number(parts.day)}日 · 今日心意`;
+
+      const specialMessage = dailyMessages[dateKey];
+      if (specialMessage) {
+        wish.textContent = specialMessage[1];
+        dailyLabel.textContent = `${Number(parts.month)}月${Number(parts.day)}日 · ${specialMessage[0]}`;
+        return;
+      }
+
+      const dayIndex = Math.floor(
+        (Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)) - Date.UTC(2026, 0, 1)) / 86400000
+      );
+      const seasonalWish = {
+        "11": "深秋的温柔",
+        "12": "冬日的暖意",
+        "01": "新年的希望",
+        "02": "新春的喜气",
+        "03": "春日的生机"
+      }[parts.month] || "每一天的温柔";
+      const opener = openers[dayIndex % openers.length];
+      const closer = closers[dayIndex % closers.length];
+      wish.textContent = `${seasonalWish}里，${opener}\n${closer}`;
+    }
+
+    function playTone(frequency, duration, volume) {
+      const startTime = audioContext.currentTime;
+      const oscillator = audioContext.createOscillator();
+      const envelope = audioContext.createGain();
+
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency, startTime);
+      envelope.gain.setValueAtTime(0.0001, startTime);
+      envelope.gain.exponentialRampToValueAtTime(volume, startTime + 0.08);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+      oscillator.connect(envelope);
+      envelope.connect(masterGain);
+      oscillator.start(startTime);
+      oscillator.stop(startTime + duration + 0.03);
+    }
+
+    function playNextNote() {
+      if (!musicPlaying) return;
+
+      const frequency = melody[melodyIndex];
+      playTone(frequency, 0.9, 0.11);
+      if (melodyIndex % 4 === 0) playTone(frequency / 2, 1.1, 0.025);
+      melodyIndex = (melodyIndex + 1) % melody.length;
+      noteTimer = window.setTimeout(playNextNote, 720);
+    }
+
+    function setMusicState(isPlaying) {
+      musicPlaying = isPlaying;
+      musicToggle.setAttribute("aria-pressed", String(isPlaying));
+      musicToggle.setAttribute("aria-label", isPlaying ? "暂停背景音乐" : "播放背景音乐");
+    }
+
+    async function startMusic() {
+      if (musicPlaying) return;
+
+      const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextConstructor) {
+        musicToggle.disabled = true;
+        musicToggle.setAttribute("aria-label", "当前浏览器不支持背景音乐");
+        return;
+      }
+
+      try {
+        if (!audioContext || audioContext.state === "closed") {
+          audioContext = new AudioContextConstructor();
+          masterGain = audioContext.createGain();
+          masterGain.gain.setValueAtTime(0.45, audioContext.currentTime);
+          masterGain.connect(audioContext.destination);
+        }
+        await audioContext.resume();
+        if (audioContext.state !== "running") throw new Error("AudioContext did not start");
+        if (musicPlaying) return;
+
+        masterGain.gain.setTargetAtTime(1, audioContext.currentTime, 0.2);
+        setMusicState(true);
+        playNextNote();
+      } catch (error) {
+        if (error.name !== "NotAllowedError") {
+          console.error("Unable to start background music:", error);
+        }
+        setMusicState(false);
+      }
+    }
+
+    function stopMusic() {
+      musicPlaying = false;
+      window.clearTimeout(noteTimer);
+      if (audioContext && masterGain && audioContext.state === "running") {
+        masterGain.gain.setTargetAtTime(0.0001, audioContext.currentTime, 0.05);
+      }
+      setMusicState(false);
+    }
+
+    musicToggle.addEventListener("click", () => {
+      if (musicPlaying) stopMusic();
+      else startMusic();
+    });
+
+    function updateCountdown() {
+      updateDailyMessage();
+      const remaining = dueDate.getTime() - Date.now();
+
+      if (remaining <= 0) {
+        Object.values(fields).forEach((field) => { field.textContent = "00"; });
+        wish.textContent = "预产期到啦，期待宝宝平安健康地来到这个世界！";
+        return;
+      }
+
+      const totalSeconds = Math.floor(remaining / 1000);
+      fields.days.textContent = String(Math.floor(totalSeconds / 86400)).padStart(2, "0");
+      fields.hours.textContent = String(Math.floor((totalSeconds % 86400) / 3600)).padStart(2, "0");
+      fields.minutes.textContent = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
+      fields.seconds.textContent = String(totalSeconds % 60).padStart(2, "0");
+    }
+
+    updateCountdown();
+    window.setInterval(updateCountdown, 1000);
+    startMusic();
+  </script>
+</body>
+</html>

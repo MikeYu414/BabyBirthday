@@ -482,6 +482,18 @@
       opacity: .7;
     }
 
+    .sound-credit summary {
+      cursor: pointer;
+    }
+
+    .sound-credit ul {
+      display: grid;
+      gap: 5px;
+      margin: 7px 0 0;
+      padding-left: 18px;
+      text-align: left;
+    }
+
     .sound-credit a {
       color: inherit;
     }
@@ -531,7 +543,7 @@
 </head>
 <body>
   <div class="weather-effects" id="weather-effects" data-weather="clear" aria-hidden="true"></div>
-  <audio id="weekday-ringtone" preload="none"></audio>
+  <audio id="weekday-music" preload="none" loop></audio>
   <main class="page">
     <span class="sparkle one" aria-hidden="true">✦</span>
     <span class="sparkle two" aria-hidden="true">✧</span>
@@ -593,7 +605,18 @@
     <p class="due-date"><span aria-hidden="true">❀</span> 预产期：2027年3月27日</p>
     <p class="daily-label" id="daily-label"></p>
     <p class="wish" id="wish"></p>
-    <p class="sound-credit">铃声素材：<a href="https://opengameart.org/content/dings-0" target="_blank" rel="noopener noreferrer">Dings by Wandering Door Games</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p>
+    <details class="sound-credit">
+      <summary>钢琴曲来源与许可</summary>
+      <ul>
+        <li>Daisy — Kistol · <a href="https://opengameart.org/content/daisy" target="_blank" rel="noopener noreferrer">OpenGameArt</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a></li>
+        <li>Little Lullaby — Alex_089 · <a href="https://opengameart.org/content/little-lullaby" target="_blank" rel="noopener noreferrer">OpenGameArt</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></li>
+        <li>Piano IIX — Hardmoon / Arjen Schumacher · <a href="https://opengameart.org/content/piano-iix" target="_blank" rel="noopener noreferrer">OpenGameArt</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a></li>
+        <li>Calm Piano 1 (Vaporware) — The Cynic Project · <a href="https://opengameart.org/content/calm-piano-1-vaporware" target="_blank" rel="noopener noreferrer">OpenGameArt</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a></li>
+        <li>Calm Ambient 3 (Lifewave 2k) — The Cynic Project · <a href="https://opengameart.org/content/calm-ambient-3-lifewave-2k" target="_blank" rel="noopener noreferrer">OpenGameArt</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a></li>
+        <li>Tiny Movement — Scott Clarke · <a href="https://opengameart.org/content/tiny-movement" target="_blank" rel="noopener noreferrer">OpenGameArt</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></li>
+        <li>Ambient Piano — tcarisland · <a href="https://opengameart.org/content/ambient-piano" target="_blank" rel="noopener noreferrer">OpenGameArt</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></li>
+      </ul>
+    </details>
   </main>
 
   <script>
@@ -628,20 +651,19 @@
     const babyAccentLeft = document.getElementById("baby-accent-left");
     const babyAccentRight = document.getElementById("baby-accent-right");
     const musicToggle = document.getElementById("music-toggle");
-    const weekdayRingtone = document.getElementById("weekday-ringtone");
-    const ringtoneSources = [
-      "https://opengameart.org/sites/default/files/ding_soft_01.ogg",
-      "https://opengameart.org/sites/default/files/ding_soft_02.ogg",
-      "https://opengameart.org/sites/default/files/ding_soft_03.ogg",
-      "https://opengameart.org/sites/default/files/ding_soft_04.ogg",
-      "https://opengameart.org/sites/default/files/ding_soft_05.ogg",
-      "https://opengameart.org/sites/default/files/ding_soft_06.ogg",
-      "https://opengameart.org/sites/default/files/ding_soft_07.ogg"
+    const weekdayMusic = document.getElementById("weekday-music");
+    const weekdayTracks = [
+      { title: "Daisy", src: "https://opengameart.org/sites/default/files/daisy.mp3" },
+      { title: "Little Lullaby", src: "https://opengameart.org/sites/default/files/little_lullaby.mp3" },
+      { title: "Piano IIX", src: "https://opengameart.org/sites/default/files/Hardmoon_-_Piano_IIX.mp3" },
+      { title: "Calm Piano", src: "https://opengameart.org/sites/default/files/003_Vaporware.mp3" },
+      { title: "Lifewave 2k", src: "https://opengameart.org/sites/default/files/006_lifeWave2k.mp3" },
+      { title: "Tiny Movement", src: "https://opengameart.org/sites/default/files/tiny_movement.mp3" },
+      { title: "Ambient Piano", src: "https://opengameart.org/sites/default/files/Ambient%20Piano.mp3" }
     ];
     const wish = document.getElementById("wish");
-    let ringtonePlaying = false;
+    let musicPlaying = false;
     let selectedWeekday = -1;
-    let ringtoneRestartTimer;
     const dailyMessages = {
       "2026-12-07": ["大雪", "大雪至，愿你被冬日的温暖和家人的爱意轻轻包围。"],
       "2026-12-22": ["冬至", "冬至团圆，愿家的温暖伴你安心长大。"],
@@ -719,7 +741,7 @@
         Number(parts.month) - 1,
         Number(parts.day)
       )).getUTCDay();
-      setWeekdayRingtone(weekday);
+      setWeekdayMusic(weekday);
       document.body.dataset.weekday = String(weekday);
       themeLabel.textContent = `${weekdayNames[weekday]} · ${themeNames[weekday]}主题`;
       babyAccentLeft.textContent = babyAccents[weekday][0];
@@ -840,62 +862,62 @@
       }
     }
 
-    function setRingtoneButtonState(isPlaying) {
+    function setMusicButtonState(isPlaying) {
+      const trackTitle = weekdayTracks[selectedWeekday]?.title || "当天";
       musicToggle.setAttribute("aria-pressed", String(isPlaying));
-      musicToggle.setAttribute("aria-label", isPlaying ? "关闭当天铃声" : "播放当天铃声");
+      musicToggle.setAttribute("aria-label", `${isPlaying ? "关闭" : "播放"}${trackTitle}音乐`);
+      musicToggle.title = `${isPlaying ? "关闭" : "播放"}${trackTitle}音乐`;
     }
 
-    function playRingtoneClip() {
-      const request = weekdayRingtone.play();
-      if (request) {
-        request.catch((error) => {
-          if (!ringtonePlaying || error.name === "AbortError") return;
-          stopRingtone();
-          if (error.name !== "NotAllowedError") {
-            console.error("Unable to play the selected ringtone:", error);
-          }
-        });
+    function handleMusicPlaybackError(error) {
+      if (!musicPlaying || error.name === "AbortError") return;
+      stopMusic();
+      if (error.name === "NotAllowedError") {
+        musicToggle.setAttribute("aria-label", "浏览器限制自动播放，点击播放当天音乐");
+        musicToggle.title = "浏览器限制自动播放，点击播放当天音乐";
+        return;
+      }
+      console.error("Unable to play the selected music:", error);
+    }
+
+    function playMusic() {
+      try {
+        const request = weekdayMusic.play();
+        if (request) request.catch(handleMusicPlaybackError);
+      } catch (error) {
+        handleMusicPlaybackError(error);
       }
     }
 
-    function startRingtone() {
-      if (ringtonePlaying) return;
-      ringtonePlaying = true;
-      setRingtoneButtonState(true);
-      playRingtoneClip();
+    function startMusic() {
+      if (musicPlaying) return;
+      musicPlaying = true;
+      setMusicButtonState(true);
+      playMusic();
     }
 
-    function stopRingtone() {
-      ringtonePlaying = false;
-      window.clearTimeout(ringtoneRestartTimer);
-      weekdayRingtone.pause();
-      weekdayRingtone.currentTime = 0;
-      setRingtoneButtonState(false);
+    function stopMusic() {
+      musicPlaying = false;
+      weekdayMusic.pause();
+      weekdayMusic.currentTime = 0;
+      setMusicButtonState(false);
     }
 
-    function setWeekdayRingtone(weekday) {
+    function setWeekdayMusic(weekday) {
       if (weekday === selectedWeekday) return;
 
-      const wasPlaying = ringtonePlaying;
-      stopRingtone();
+      const wasPlaying = musicPlaying;
+      stopMusic();
       selectedWeekday = weekday;
-      weekdayRingtone.src = ringtoneSources[weekday];
-      weekdayRingtone.load();
-      if (wasPlaying) startRingtone();
+      weekdayMusic.src = weekdayTracks[weekday].src;
+      weekdayMusic.load();
+      setMusicButtonState(false);
+      if (wasPlaying) startMusic();
     }
 
-    weekdayRingtone.addEventListener("ended", () => {
-      if (!ringtonePlaying) return;
-      ringtoneRestartTimer = window.setTimeout(() => {
-        if (!ringtonePlaying) return;
-        weekdayRingtone.currentTime = 0;
-        playRingtoneClip();
-      }, 2400);
-    });
-
     musicToggle.addEventListener("click", () => {
-      if (ringtonePlaying) stopRingtone();
-      else startRingtone();
+      if (musicPlaying) stopMusic();
+      else startMusic();
     });
 
     function updateCountdown() {
@@ -919,7 +941,7 @@
     window.setInterval(updateCountdown, 1000);
     loadWeather();
     window.setInterval(loadWeather, 15 * 60 * 1000);
-    startRingtone();
+    startMusic();
   </script>
 </body>
 </html>

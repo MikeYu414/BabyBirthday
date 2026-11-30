@@ -410,6 +410,14 @@
       border-radius: 999px;
     }
 
+    .gestational-age {
+      margin: 12px 0 0;
+      color: var(--deep-red);
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
     .music-toggle {
       position: absolute;
       top: 18px;
@@ -603,6 +611,7 @@
     </section>
 
     <p class="due-date"><span aria-hidden="true">❀</span> 预产期：2027年3月27日</p>
+    <p class="gestational-age" id="gestational-age" title="按预产期为孕40周推算，实际孕周以产检结果为准"></p>
     <p class="daily-label" id="daily-label"></p>
     <p class="wish" id="wish"></p>
     <details class="sound-credit">
@@ -735,6 +744,13 @@
       );
       const dateKey = `${parts.year}-${parts.month}-${parts.day}`;
       if (dailyLabel.dataset.date === dateKey) return;
+
+      const pregnancyDays = 280 + Math.floor(
+        (new Date(`${dateKey}T00:00:00+08:00`).getTime() - dueDate.getTime()) / 86400000
+      );
+      document.getElementById("gestational-age").textContent = pregnancyDays < 0
+        ? "孕周尚未开始"
+        : `孕 ${Math.floor(pregnancyDays / 7)} 周 ${pregnancyDays % 7} 天`;
 
       const weekday = new Date(Date.UTC(
         Number(parts.year),
